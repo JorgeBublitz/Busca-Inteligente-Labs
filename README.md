@@ -1,47 +1,142 @@
-# Busca Inteligente Labs
+<div align="center">
 
-Três motores de busca em Python, do mais simples ao mais sofisticado: busca léxica com TF-IDF implementado do zero, busca híbrida que combina BM25 com embeddings, e triagem semântica de textos. Projetos da disciplina **Tendências em Ciência da Computação**.
+<h1>Busca Inteligente Labs</h1>
 
-> **O código de cada projeto fica na branch dele.** Esta branch `main` tem só a visão geral. Use os links da tabela para abrir cada projeto.
+<p>
+  <strong>Três laboratórios progressivos de Recuperação da Informação e Busca Semântica em Python + Streamlit</strong>
+</p>
 
-## Projetos
+<p>
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/Streamlit-Interactive_UI-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit" />
+  <img src="https://img.shields.io/badge/NLP-TF--IDF_%7C_BM25_%7C_Embeddings-10B981?style=flat-square" alt="NLP" />
+  <img src="https://img.shields.io/badge/Scikit--Learn-PCA_%26_t--SNE-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="Scikit-Learn" />
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
+</p>
 
-| Branch | Projeto | Principais conceitos |
-| --- | --- | --- |
-| [`agrosearch`](https://github.com/JorgeBublitz/busca-inteligente-labs/tree/agrosearch) | Motor de busca para manuais agrícolas em PDF | Pré-processamento, stemming, índice invertido, TF-IDF e similaridade de cosseno implementados sem bibliotecas de busca |
-| [`healthsearch`](https://github.com/JorgeBublitz/busca-inteligente-labs/tree/healthsearch) | Motor de busca híbrido para protocolos médicos | BM25, embeddings multilíngues, Reciprocal Rank Fusion (RRF) e reordenação com Cross-Encoder |
-| [`ouvidoria-inteligente`](https://github.com/JorgeBublitz/busca-inteligente-labs/tree/ouvidoria-inteligente) | Triagem semântica de manifestações de cidadãos | Busca semântica, comparação BoW × TF-IDF × embeddings, detecção de duplicatas, PCA/t-SNE e chunking |
+<p>
+  <a href="#visão-geral">Visão Geral</a> ·
+  <a href="#funcionalidades">Funcionalidades</a> ·
+  <a href="#arquitetura--estrutura">Arquitetura</a> ·
+  <a href="#como-rodar">Como Rodar</a>
+</p>
 
-## Como usar
+</div>
 
-1. Troque para a branch do projeto desejado:
+---
 
-   ```bash
-   git switch agrosearch
-   ```
+## Visão Geral
 
-2. Crie e ative um ambiente virtual Python.
-3. Instale as dependências:
+O **Busca Inteligente Labs** reúne três projetos progressivos desenvolvidos na disciplina **Tendências em Ciência da Computação**, evoluindo desde um motor de busca léxico implementado do zero (**AgroSearch**) até busca híbrida com fusão de rankings e Cross-Encoder (**HealthSearch**) e triagem semântica com análise vetorial interativa (**Ouvidoria Inteligente**).
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+Cada laboratório está disponível diretamente em seu diretório na branch `main` (e também preservado em sua branch dedicada: `agrosearch`, `healthsearch` e `ouvidoria-inteligente`).
 
-4. Execute a aplicação Streamlit indicada no README da branch.
+---
 
-## Estrutura
+## Funcionalidades
 
-Cada branch contém apenas os arquivos do respectivo desafio: código-fonte, dependências, dados de apoio e, quando aplicável, notebooks de análise.
+- **AgroSearch (Busca Léxica do Zero):** extração de texto de manuais agrícolas em PDF (`PyPDF2`), remoção de acentos, tokenização, stemming manual em português, índice invertido, cálculo de TF-IDF e similaridade de cosseno sem bibliotecas de busca.
+- **HealthSearch (Busca Híbrida + Reranking):** combina busca léxica **BM25Okapi** (hiperparâmetros `k1` e `b` ajustáveis) com embeddings multilíngues (`paraphrase-multilingual-MiniLM-L12-v2`) via **Reciprocal Rank Fusion (RRF)** ponderado por $\alpha$, além de reordenação semântica com **Cross-Encoder** (`cross-encoder/ms-marco-MiniLM-L-6-v2`) e matriz comparativa em 4 abas.
+- **Ouvidoria Inteligente (Triagem Semântica & Vetorial):** busca semântica em manifestações cidadãs (`manifestacoes.json`), comparativo direto **BoW × TF-IDF × Embeddings**, detecção de duplicatas por similaridade de cosseno (limiar configurável, padrão `0.85`), projeção 2D interativa com **PCA / t-SNE** (Plotly) e segmentação de textos longos via `RecursiveCharacterTextSplitter`.
 
-## Tecnologias
+---
 
-- Python e Streamlit
-- TF-IDF e BM25
-- Sentence Transformers e embeddings
-- Scikit-learn
-- LangChain Text Splitters
-- Pandas, NumPy e Plotly
+## Arquitetura & Estrutura
 
-## Observação
+```mermaid
+flowchart LR
+    Corpus["Corpus\n(PDFs / Protocolos / JSON)"] --> Lab1["AgroSearch\nTF-IDF + Cosseno Manual"]
+    Corpus --> Lab2["HealthSearch\nBM25 + Embeddings + RRF\n+ Cross-Encoder"]
+    Corpus --> Lab3["Ouvidoria Inteligente\nBoW × TF-IDF × Embeddings\n+ PCA/t-SNE + Chunking"]
+    Lab1 --> UI["Interfaces Interativas\n(Streamlit + Plotly)"]
+    Lab2 --> UI
+    Lab3 --> UI
+```
 
-Os modelos de embeddings podem ser baixados automaticamente na primeira execução. Por isso, a primeira inicialização pode levar alguns minutos e exige conexão com a internet.
+```text
+busca-inteligente-labs/
+├── agrosearch/
+│   ├── agroSearch.py               # Motor TF-IDF + cosseno implementado do zero (Streamlit)
+│   ├── docs/                       # 5 manuais agrícolas de exemplo em PDF
+│   ├── requirements.txt
+│   └── README.md
+├── healthsearch/
+│   ├── healthsearch_app.py         # Busca híbrida BM25 + MiniLM + RRF + Cross-Encoder
+│   ├── requirements.txt
+│   └── README.md
+├── ouvidoria-inteligente/
+│   ├── app_ouvidoria.py            # Triagem semântica, duplicatas, PCA/t-SNE e chunking
+│   ├── manifestacoes.json          # Base de manifestações de cidadãos
+│   ├── analise_comparativa.ipynb   # Notebook comparativo BoW × TF-IDF × Embeddings
+│   ├── chunking_manifestacoes.ipynb
+│   ├── deteccao_duplicatas.ipynb
+│   ├── requirements.txt
+│   └── README.md
+├── LICENSE
+└── README.md
+```
+
+---
+
+## Endpoints / Módulos Principais
+
+| Laboratório | Diretório / Branch | Arquivo Principal | Algoritmos & Modelos Reais |
+| :--- | :--- | :--- | :--- |
+| **AgroSearch** | [`agrosearch/`](agrosearch) · [`branch`](https://github.com/JorgeBublitz/busca-inteligente-labs/tree/agrosearch) | `agroSearch.py` | `PyPDF2`, `normalizar_e_tokenizar`, `aplicar_stemming_manual`, `calcular_idf`, `calcular_similaridade_cosseno` |
+| **HealthSearch** | [`healthsearch/`](healthsearch) · [`branch`](https://github.com/JorgeBublitz/busca-inteligente-labs/tree/healthsearch) | `healthsearch_app.py` | `BM25Okapi`, `SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")`, RRF ponderado ($\alpha$), `CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")` |
+| **Ouvidoria Inteligente** | [`ouvidoria-inteligente/`](ouvidoria-inteligente) · [`branch`](https://github.com/JorgeBublitz/busca-inteligente-labs/tree/ouvidoria-inteligente) | `app_ouvidoria.py` | `CountVectorizer`, `TfidfVectorizer`, `SentenceTransformer`, `cosine_similarity`, `PCA`, `TSNE`, `RecursiveCharacterTextSplitter` |
+
+---
+
+## Qualidade & Segurança
+
+- **Isolamento de dependências por laboratório:** cada projeto mantém seu próprio `requirements.txt` com versões mínimas fixadas (`streamlit>=1.35`, `sentence-transformers>=3.0`, `scikit-learn>=1.4`, etc.).
+- **Reprodutibilidade em experimentos:** projeções `PCA` e `t-SNE` usam `random_state=42`, e guardrails de interface validam condições mínimas (ex.: alerta automático quando há menos de 4 registros para cálculo de `t-SNE`).
+- **Dados de apoio autocontidos:** os 5 PDFs agrícolas (`agrosearch/docs/`) e o dataset JSON de manifestações (`ouvidoria-inteligente/manifestacoes.json`) acompanham o repositório sem credenciais ou dados sensíveis reais.
+- **Execução local sem chaves de API externas:** todos os modelos de embeddings e Cross-Encoder executam localmente após o download inicial via `sentence-transformers`.
+
+---
+
+## Como Rodar
+
+Escolha o laboratório desejado a partir da raiz do repositório:
+
+```bash
+git clone https://github.com/JorgeBublitz/busca-inteligente-labs.git
+cd busca-inteligente-labs
+```
+
+### 1. AgroSearch
+
+```bash
+cd agrosearch
+python -m venv .venv
+# Windows: .\.venv\Scripts\Activate.ps1 | Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run agroSearch.py
+```
+
+### 2. HealthSearch
+
+```bash
+cd healthsearch
+python -m venv .venv
+pip install -r requirements.txt
+streamlit run healthsearch_app.py
+```
+
+### 3. Ouvidoria Inteligente
+
+```bash
+cd ouvidoria-inteligente
+python -m venv .venv
+pip install -r requirements.txt
+streamlit run app_ouvidoria.py
+```
+
+> [!NOTE]
+> No **HealthSearch** e na **Ouvidoria Inteligente**, a primeira execução baixa automaticamente os modelos do Hugging Face via `sentence-transformers`, exigindo conexão com a internet na inicialização.
+
+---
+
+Desenvolvido por Jorge Bublitz
