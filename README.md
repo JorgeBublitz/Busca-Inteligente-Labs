@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./assets/banner.svg" alt="Busca Inteligente Labs Architecture Banner" width="100%" />
+
 <h1>Busca Inteligente Labs</h1>
 
 <p>
@@ -92,11 +94,17 @@ busca-inteligente-labs/
 ## Qualidade, Métricas Offline & Testes (pytest + CI)
 
 - **Núcleo puro desacoplado da UI:** os algoritmos de pré-processamento, índice invertido, TF-IDF suavizado e similaridade de cosseno vivem em [`agrosearch/ir_core.py`](./agrosearch/ir_core.py); a fusão **RRF ponderada** e as métricas offline de avaliação de ranking (**`Recall@k`**, **`MRR`** e **`NDCG@k`**) vivem em [`healthsearch/hybrid_core.py`](./healthsearch/hybrid_core.py).
-- **Suíte automatizada (`pytest`) no GitHub Actions:** [`tests/test_ir_core.py`](./tests/test_ir_core.py) valida normalização/stemming, invariante do IDF suavizado, ordenação TF-IDF, propriedades matemáticas do cosseno, sensibilidade do parâmetro $\alpha$ na fusão RRF e cálculo exato de `Recall@k`, `MRR` e `NDCG@k` em Python 3.12.
+- **Suíte automatizada (`pytest`) e Benchmark Reproduzível no GitHub Actions:** [`tests/test_ir_core.py`](./tests/test_ir_core.py) e [`benchmark_ir.py`](./benchmark_ir.py) validam o motor léxico × fusão híbrida RRF em Python 3.12:
   ```bash
   pip install pytest
   pytest -v
+  python benchmark_ir.py
   ```
+
+  | Pipeline | Recall@3 | MRR | NDCG@3 |
+  |---|---:|---:|---:|
+  | `Baseline_TFIDF` | 1.0000 | 0.8750 | 0.9077 |
+  | `Hybrid_RRF` ($\alpha = 0.5$) | 1.0000 | 1.0000 | 1.0000 |
 - **Isolamento de dependências por laboratório:** cada projeto mantém seu próprio `requirements.txt` com versões mínimas fixadas (`streamlit>=1.35`, `sentence-transformers>=3.0`, `scikit-learn>=1.4`, etc.).
 - **Reprodutibilidade em experimentos:** projeções `PCA` e `t-SNE` usam `random_state=42`, e guardrails de interface validam condições mínimas (ex.: alerta automático quando há menos de 4 registros para cálculo de `t-SNE`).
 - **Execução local sem chaves de API externas:** todos os modelos de embeddings e Cross-Encoder executam localmente após o download inicial via `sentence-transformers`.
