@@ -7,10 +7,11 @@
 </p>
 
 <p>
+  <a href="https://github.com/JorgeBublitz/Busca-Inteligente-Labs/actions/workflows/ci.yml"><img src="https://github.com/JorgeBublitz/Busca-Inteligente-Labs/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
   <img src="https://img.shields.io/badge/Streamlit-Interactive_UI-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit" />
   <img src="https://img.shields.io/badge/NLP-TF--IDF_%7C_BM25_%7C_Embeddings-10B981?style=flat-square" alt="NLP" />
-  <img src="https://img.shields.io/badge/Scikit--Learn-PCA_%26_t--SNE-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="Scikit-Learn" />
+  <img src="https://img.shields.io/badge/Metrics-Recall%40k_%7C_MRR_%7C_NDCG%40k-6366F1?style=flat-square" alt="Metrics" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
 </p>
 
@@ -88,11 +89,16 @@ busca-inteligente-labs/
 
 ---
 
-## Qualidade & Segurança
+## Qualidade, Métricas Offline & Testes (pytest + CI)
 
+- **Núcleo puro desacoplado da UI:** os algoritmos de pré-processamento, índice invertido, TF-IDF suavizado e similaridade de cosseno vivem em [`agrosearch/ir_core.py`](./agrosearch/ir_core.py); a fusão **RRF ponderada** e as métricas offline de avaliação de ranking (**`Recall@k`**, **`MRR`** e **`NDCG@k`**) vivem em [`healthsearch/hybrid_core.py`](./healthsearch/hybrid_core.py).
+- **Suíte automatizada (`pytest`) no GitHub Actions:** [`tests/test_ir_core.py`](./tests/test_ir_core.py) valida normalização/stemming, invariante do IDF suavizado, ordenação TF-IDF, propriedades matemáticas do cosseno, sensibilidade do parâmetro $\alpha$ na fusão RRF e cálculo exato de `Recall@k`, `MRR` e `NDCG@k` em Python 3.12.
+  ```bash
+  pip install pytest
+  pytest -v
+  ```
 - **Isolamento de dependências por laboratório:** cada projeto mantém seu próprio `requirements.txt` com versões mínimas fixadas (`streamlit>=1.35`, `sentence-transformers>=3.0`, `scikit-learn>=1.4`, etc.).
 - **Reprodutibilidade em experimentos:** projeções `PCA` e `t-SNE` usam `random_state=42`, e guardrails de interface validam condições mínimas (ex.: alerta automático quando há menos de 4 registros para cálculo de `t-SNE`).
-- **Dados de apoio autocontidos:** os 5 PDFs agrícolas (`agrosearch/docs/`) e o dataset JSON de manifestações (`ouvidoria-inteligente/manifestacoes.json`) acompanham o repositório sem credenciais ou dados sensíveis reais.
 - **Execução local sem chaves de API externas:** todos os modelos de embeddings e Cross-Encoder executam localmente após o download inicial via `sentence-transformers`.
 
 ---
